@@ -40,8 +40,8 @@ ADD_TITLE_BEFORE_FIRST_FILE = False  # Set to True to also add a separator page 
 SEPARATOR_FONT_SIZE = 36
 TOC_FONT_SIZE = 11.5
 PAGE_SIZE = letter  # Use landscape(letter) or A4 from reportlab.lib.pagesizes if preferred
-PAGE_RENDER_DPI = 220  # Balanced high sharpness and memory safety for large decks
-IMAGE_FORMAT = "png"  # "png" for lossless sharpness, or "jpeg" for much lower RAM/file size
+PAGE_RENDER_DPI = 220  # Crisp slide quality; lower (e.g., 180) if HTML size is very large
+IMAGE_FORMAT = "png"  # "png" for lossless sharpness, or "jpeg" for smaller HTML size
 JPEG_QUALITY = 92
 
 
@@ -440,7 +440,7 @@ def build_interactive_html(
     progress_cb=None,
     cancel_event=None,
 ):
-    """Generates a single self-contained HTML file atomically via a temporary file."""
+    """Generates a single self-contained HTML file with all pages embedded and interactive controls."""
     content_pages = sum(r["page_count"] for r in file_records)
     avg_daily = content_pages / study_days if content_pages else 0
 
@@ -969,7 +969,7 @@ def build_interactive_html(
   <script>
     const SECTIONS = {sections_json};
     const DAYS = {days_json};
-    const STORAGE_KEY = "single_html_stream_stable_" + {json.dumps(str(combined_total_pages) + "_" + str(len(file_records)))};
+    const STORAGE_KEY = "single_html_stream_full_interactive_" + {json.dumps(str(combined_total_pages) + "_" + str(len(file_records)))};
 
     let completedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
 
@@ -1169,7 +1169,7 @@ def run_merge_pipeline(
     progress_cb=None,
     cancel_event=None,
 ):
-    """Runs the full static PDF + interactive HTML generation pipeline with fault tolerance."""
+    """Runs the static PDF + interactive HTML generation pipeline with fault tolerance."""
     clean_paths = []
     seen = set()
     for p in pdf_paths:
